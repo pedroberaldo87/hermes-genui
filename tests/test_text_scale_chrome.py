@@ -54,6 +54,7 @@ PROBES = {
     "table header": ".hb-table th button",
     "table cell": ".hb-table td.hb-wrap",
     "structured cell": ".hb-table-grid td",
+    "plain cell in a row's details": ".hb-info-peek-row .hb-table td",
     "briefing line (p)": "p.hb-brief-line",
     "result body (p)": "p.hb-result-body",
     "steps text (p)": "p.hb-steps-text",
@@ -109,7 +110,13 @@ BOARD = """
       </tr></thead><tbody><tr><td class="hb-first">Today</td><td class="hb-wrap">A cell that may wrap.</td></tr>
     </tbody></table></div>
   </div>
-  <div class="hb-card hb-table-structured"><table class="hb-table-grid"><tbody><tr><td>Typed cell</td></tr>
+  <div class="hb-card hb-table-card hb-table hb-table-structured"><table class="hb-table-grid"><tbody>
+    <tr><td>Typed cell</td></tr>
+    <tr class="hb-info-peek-row"><td colspan="1"><section class="hb-info-peek">
+      <div class="hb-info-body hb-info-compact">
+      <div class="hb-card hb-table-card"><div class="hb-table-scroll"><table class="hb-table"><tbody><tr>
+        <td class="hb-wrap">A plain table in the row details</td></tr></tbody></table></div></div>
+    </div></section></td></tr>
   </tbody></table></div>
   <p class="hb-brief-line">Briefing line</p>
   <p class="hb-result-body">Result body</p>
@@ -267,3 +274,12 @@ def test_the_send_note_keeps_its_own_size_and_spacing_inside_a_reply(m, host):
     # rules for a reply paragraph took it over: the reply font size (14px, not 12.5px) and the paragraph gap.
     assert m[host]["send note"][0] == pytest.approx(12.5, abs=0.05), host
     assert m[host]["send note margin"] == 6, host
+
+
+
+@pytest.mark.parametrize("host", ["bare", "desktop"])
+def test_a_plain_table_in_a_structured_rows_details_keeps_its_plain_size(m, host):
+    # A structured table draws its cells at 13px; a plain table opened in one of its rows details is still a plain
+    # table, 13.5px like anywhere else. The structured size belongs to the structured table's own cells only.
+    assert m[host]["structured cell"][0] == pytest.approx(13, abs=0.05), host
+    assert m[host]["plain cell in a row's details"][0] == pytest.approx(13.5, abs=0.05), host

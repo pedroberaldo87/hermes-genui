@@ -83,7 +83,10 @@
 /* Wider than the chat (a phone), the table scrolls sideways inside its card instead of being cut off. */
 .hb-table-structured .hb-table-x { overflow-x: auto; overflow-y: hidden; }
 .hb-table-structured .hb-table-grid { width: 100%; border-collapse: collapse; font-size: calc(13 * var(--hb-px, 1px)); }
-.hb-table-structured th, .hb-table-structured td { font-size: calc(13 * var(--hb-px, 1px)); padding: 7px 10px; border-bottom: 1px solid var(--hb-line); text-align: left; vertical-align: top; }
+/* The cell size is set on the cells of the grid itself, not on every cell below the card: a plain table opened in
+   the details of a row is still a plain table and keeps its 13.5. */
+.hb-table-grid > :is(thead, tbody, tfoot) > tr > td { font-size: calc(13 * var(--hb-px, 1px)); }
+.hb-table-structured th, .hb-table-structured td { padding: 7px 10px; border-bottom: 1px solid var(--hb-line); text-align: left; vertical-align: top; }
 .hb-table-structured th { color: var(--hb-ink-2); font-size: calc(11.5 * var(--hb-px, 1px)); font-weight: 700; }
 .hb-table-structured .hb-align-right { text-align: right; font-variant-numeric: tabular-nums; }
 .hb-table-structured .hb-align-center { text-align: center; }
