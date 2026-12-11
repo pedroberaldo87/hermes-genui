@@ -14,7 +14,9 @@
 # and one board drawn three times:
 # - bare: no host at all (hermes dashboard, a page): the board must draw exactly the px it always shipped;
 # - desktop: inside a reply at 100%, with both Desktop rules: every size must equal bare;
-# - desktop at 150%: every size must be 1.5x bare, the table and the paragraphs included.
+# - desktop at 150%: every size must be 1.5x bare, the table and the paragraphs included;
+# - compact density (Desktop sets calc(.875rem * 0.909), about 12.7px) and a 90% text size (12.6px): a board never
+#   draws smaller than bare, so every size must still equal bare.
 # Skips only when no Chrome/Chromium binary exists on this machine.
 from __future__ import annotations
 
@@ -52,6 +54,16 @@ PROBES = {
     "card tag (li)": "li.hb-card-tag",
 }
 
+# Replies the board is drawn in: host id -> (--conversation-text-font-size, --conversation-tool-font-size).
+HOSTS = {
+    "desktop": ("14px", "12px"),
+    "scaled": ("21px", "18px"),
+    # Desktop's compact density: the 100% sizes times 0.909, about 12.7px for text.
+    "compact": ("calc(.875rem * 0.909)", "calc(.75rem * 0.909)"),
+    # A text size of 90%.
+    "smaller": ("12.6px", "10.8px"),
+}
+
 BOARD = """
 <div class="hb-blocks">
   <div class="hb-heading">Facts</div>
@@ -86,16 +98,16 @@ def fixture_html() -> str:
                 f'<div class="aui-md prose">{BOARD}</div></div>')
 
     probes = json.dumps(PROBES)
+    replies = "\n".join(reply(host, text, tool) for host, (text, tool) in HOSTS.items())
     return f"""<!doctype html><html data-shell="portal"><head><meta charset="utf-8">
 <style>{stylesheet()}</style><style>{DESKTOP_RULES}</style></head><body style="width:1100px">
 <div id="bare">{BOARD}</div>
-{reply("desktop", "14px", "12px")}
-{reply("scaled", "21px", "18px")}
+{replies}
 <pre id="out"></pre>
 <script>
 const probes = {probes};
 const out = {{}};
-for (const host of ["bare", "desktop", "scaled"]) {{
+for (const host of {json.dumps(["bare", *HOSTS])}) {{
   out[host] = {{}};
   for (const [name, sel] of Object.entries(probes)) {{
     const el = document.querySelector("#" + host + " " + sel);
@@ -151,3 +163,11 @@ def test_at_150_percent_every_piece_grows_with_the_chat(m, name):
     assert size == pytest.approx(base_size * 1.5, abs=0.05), name
     if base_line:
         assert line == pytest.approx(base_line * 1.5, abs=0.1), f"{name}: the line must grow with its text"
+
+
+@pytest.mark.parametrize("host", ["compact", "smaller"])
+@pytest.mark.parametrize("name", list(PROBES))
+def test_below_100_percent_a_board_never_draws_smaller_than_it_always_did(m, host, name):
+    # --hb-px has a floor of 1px: smaller chat text (compact density, a text size under 100%) leaves the board at
+    # the px it always shipped, while bigger text still grows it.
+    assert m[host][name] == pytest.approx(m["bare"][name], abs=0.05), f"{host}/{name}"
