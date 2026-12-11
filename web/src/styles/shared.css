@@ -1,6 +1,8 @@
 /* Pieces several blocks share: cards, chips, pill buttons and the motion they use. */
 /* A block that threw while drawing: a quiet one-line note in its place (core/Blocks.tsx). */
-.hb-block-failed {
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-block-failed, :is(.hb-blocks, .hb-tag) p.hb-block-failed {
   margin: 0;
   font-size: 12px;
   line-height: 18px;

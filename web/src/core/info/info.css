@@ -292,7 +292,9 @@
 .hb-collage-fewer:focus-visible { outline: 2px solid var(--hb-accent); outline-offset: 2px; border-radius: 4px; }
 
 /* Photos the host doesn't load leave their captions behind, as one quiet line. */
-.hb-info-captions { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--hb-muted); }
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-info-captions, :is(.hb-blocks, .hb-tag) p.hb-info-captions { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--hb-muted); }
 
 /* The facts list: a quiet label and its value per line, hairlines between, labels in one column. */
 .hb-info-facts {
