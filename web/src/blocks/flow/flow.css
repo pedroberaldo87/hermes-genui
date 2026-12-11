@@ -112,7 +112,9 @@ button.hb-flow-node:focus-visible { outline: 2px solid var(--hb-accent); outline
   border: 1px solid color-mix(in srgb, var(--hb-accent) 30%, transparent);
 }
 .hb-flow-panel-title { font-size: 13px; font-weight: 700; color: var(--hb-accent-ink); }
-.hb-flow-note { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; }
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-flow-note, :is(.hb-blocks, .hb-tag) p.hb-flow-note { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .hb-flow-node { transition: none; }
   .hb-flow-holds { animation: none; }

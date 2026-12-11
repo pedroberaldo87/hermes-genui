@@ -48,5 +48,7 @@
   border-radius: 8px; background: var(--hb-well); font-size: 12px; }
 .hb-tr-details dt { color: var(--hb-muted); }
 .hb-tr-details dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.hb-tr-empty { margin: 0; font-size: 13px; color: var(--hb-muted); }
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-tr-empty, :is(.hb-blocks, .hb-tag) p.hb-tr-empty { margin: 0; font-size: 13px; color: var(--hb-muted); }
 @media (prefers-reduced-motion: reduce) { .hb-tr-pulse { animation: none; } }

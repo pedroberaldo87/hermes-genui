@@ -19,7 +19,9 @@
 .hb-brief-wx { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .hb-brief-temp { font-size: 26px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hb-brief-sky { margin-top: 2px; font-size: 12px; opacity: .9; }
-.hb-brief-line { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-brief-line, :is(.hb-blocks, .hb-tag) p.hb-brief-line { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
 .hb-brief-bad, .hb-brief-good { padding: 1px 6px; border-radius: 6px; }
 .hb-brief-bad { background: rgba(255, 110, 110, .3); }
 .hb-brief-good { background: rgba(110, 230, 160, .26); }

@@ -13,7 +13,10 @@
 }
 /* With 3 or more columns, a narrow chat scrolls the table rather than squeezing every column. */
 .hb-table-wide { min-width: 420px; }
+/* The size sits on the cells, not only on the table: Desktop gives every <table> in a reply its own smaller
+   tool size (redesign.css, .aui-md table), which cells would otherwise inherit. */
 .hb-table th, .hb-table td {
+  font-size: 13.5px;
   height: 36px;
   padding: 8px 12px;
   border: 0;
@@ -80,7 +83,7 @@
 /* Wider than the chat (a phone), the table scrolls sideways inside its card instead of being cut off. */
 .hb-table-structured .hb-table-x { overflow-x: auto; overflow-y: hidden; }
 .hb-table-structured .hb-table-grid { width: 100%; border-collapse: collapse; font-size: 13px; }
-.hb-table-structured th, .hb-table-structured td { padding: 7px 10px; border-bottom: 1px solid var(--hb-line); text-align: left; vertical-align: top; }
+.hb-table-structured th, .hb-table-structured td { font-size: 13px; padding: 7px 10px; border-bottom: 1px solid var(--hb-line); text-align: left; vertical-align: top; }
 .hb-table-structured th { color: var(--hb-ink-2); font-size: 11.5px; font-weight: 700; }
 .hb-table-structured .hb-align-right { text-align: right; font-variant-numeric: tabular-nums; }
 .hb-table-structured .hb-align-center { text-align: center; }

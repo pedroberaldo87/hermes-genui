@@ -74,7 +74,7 @@
 /* The status chip is the card's headline word (12px, bold, tone-coloured); the tags beside it are the small print. Up to three tiny tags: muted and unchanging, never the colour of `needs`. They truncate
    instead of wrapping, and the row does not exist at all when a card has none. */
 .hb-card-tags { display: flex; flex: none; gap: 4px; margin: 0; padding: 0; list-style: none; max-width: 45%; }
-.hb-card-tag {
+.hb-card-tag, :is(.hb-blocks, .hb-tag) li.hb-card-tag {
   min-width: 0;
   padding: 1px 6px;
   border: 1px solid var(--hb-line);
@@ -104,7 +104,9 @@
 .hb-card-spark { flex: none; width: 64px; height: 20px; overflow: visible; }
 .hb-card-spark path { fill: none; stroke: var(--hb-accent); stroke-width: 1.5; opacity: 0.75; vector-effect: non-scaling-stroke; }
 
-.hb-card-needs { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; line-height: 16px; }
+/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
+   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
+.hb-card-needs, :is(.hb-blocks, .hb-tag) p.hb-card-needs { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; line-height: 16px; }
 .hb-card-dot { flex: none; width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
 
 .hb-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }

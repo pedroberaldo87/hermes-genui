@@ -30,6 +30,11 @@ All notable changes to this plugin. Versions follow [Semantic Versioning](https:
 - **New blocks for details:** `calendar_add` (an Add to calendar button with a real .ics file), `person` and `quote`.
 - The plain-text version lists each item's details on an indented line under it.
 
+### Type inside a reply
+
+- **Tables and paragraphs keep their own sizes inside a reply.** Desktop's prose rules used to set a table's cells to
+  its smaller tool size (a table bigger than its heading at 150%) and flatten a block's own paragraph and tag sizes.
+
 ### On a phone
 
 - A ranked list with bars keeps its names readable: in a narrow list the bars step aside.
