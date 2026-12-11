@@ -54,6 +54,29 @@ PROBES = {
     "card tag (li)": "li.hb-card-tag",
 }
 
+# The pieces the host draws AROUND a board, outside .hb-blocks: the drawing note (BlockTag Note) in place of a
+# board still loading, and after a drawn board (a .hb-tag) the living row with its linked boards. They sit in the
+# reply as siblings of the .hb-tag, the way host/BlockTag.tsx and core/LivingBoards.tsx draw them.
+AROUND = """
+<div class="hb-state hb-pulse">drawing</div>
+<div class="hb-tag"><div class="hb-board-host"><div class="hb-blocks"><div class="hb-text">Board</div></div></div></div>
+<div class="hb-live" data-board="abcd1234">
+  <div class="hb-live-line"><span class="hb-live-mark">r</span><span class="hb-live-version">v2</span>
+    <code class="hb-live-addr">#abcd1234</code></div>
+  <div class="hb-links"><span class="hb-links-label">linked</span>
+    <div class="hb-link"><div class="hb-linked" data-linked="1234abcd">
+      <div class="hb-linked-head"><span>linked board</span><code>#1234abcd</code></div>
+    </div></div></div>
+</div>
+"""
+
+AROUND_PROBES = {
+    "drawing note": ".hb-state",
+    "living row": ".hb-live-version",
+    "living address": ".hb-live-addr",
+    "linked board head": ".hb-linked-head",
+}
+
 # Replies the board is drawn in: host id -> (--conversation-text-font-size, --conversation-tool-font-size).
 HOSTS = {
     "desktop": ("14px", "12px"),
@@ -113,13 +136,13 @@ def fixture_html() -> str:
     def reply(host_id: str, text: str, tool: str) -> str:
         return (f'<div id="{host_id}" data-slot="aui_assistant-message-content" '
                 f'style="--conversation-text-font-size:{text};--conversation-tool-font-size:{tool}">'
-                f'<div class="aui-md prose">{BOARD}</div></div>')
+                f'<div class="aui-md prose">{BOARD}{AROUND}</div></div>')
 
-    probes = json.dumps(PROBES)
+    probes = json.dumps({**PROBES, **AROUND_PROBES})
     replies = "\n".join(reply(host, text, tool) for host, (text, tool) in HOSTS.items())
     return f"""<!doctype html><html data-shell="portal"><head><meta charset="utf-8">
 <style>{stylesheet()}</style><style>{DESKTOP_RULES}</style></head><body style="width:1100px">
-<div id="bare">{BOARD}</div>
+<div id="bare">{BOARD}{AROUND}</div>
 {replies}
 <pre id="out"></pre>
 <script>
@@ -203,3 +226,20 @@ def test_each_value_of_a_multi_series_bar_chart_sits_on_its_own_bar(m, host):
     # chat, so the bar has to grow too, or at 150% each value drifts further down from its bar.
     drift = m[host]["hbar drift"]
     assert max(drift) <= 1, f"{host}: value centres sit {drift} px from their bars"
+
+
+
+# What each reply does to a size: 150% grows it 1.5x, 100% and anything below keep the size outside Desktop.
+SCALE = {"desktop": 1, "scaled": 1.5, "compact": 1, "smaller": 1}
+
+
+@pytest.mark.parametrize("host", list(SCALE))
+@pytest.mark.parametrize("name", list(AROUND_PROBES))
+def test_the_pieces_around_a_board_follow_the_chat_like_the_board(m, host, name):
+    # The drawing note and the living row sit outside .hb-blocks and .hb-tag, so they need --hb-px of their own,
+    # or at 150% the board grows and the note above it and the row under it stay small.
+    size, line = m[host][name]
+    base_size, base_line = m["bare"][name]
+    assert size == pytest.approx(base_size * SCALE[host], abs=0.05), f"{host}/{name}"
+    if base_line:
+        assert line == pytest.approx(base_line * SCALE[host], abs=0.1), f"{host}/{name}: line height"

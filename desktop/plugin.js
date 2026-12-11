@@ -15060,9 +15060,10 @@ var tokens_default = `/* Hermes GenUI: every class starts with hb- so nothing le
    calc(N * var(--hb-px, 1px)), so a board at 150% is the board at 100% made 1.5x, its tables and paragraphs too.
    Where the variable is missing (hermes dashboard, a page, anything drawn outside a board) N px is exactly what
    always shipped. The unit never drops below 1px: smaller chat text (compact density, a text size under 100%)
-   leaves a board at the size it always drew, bigger text still grows it. Measured in real Chrome by
-   tests/test_text_scale_chrome.py. */
-.hb-blocks, .hb-tag { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }
+   leaves a board at the size it always drew, bigger text still grows it. The host draws two pieces beside a board
+   rather than inside it, the drawing note and the living row, so they carry the unit too. Measured in real Chrome
+   by tests/test_text_scale_chrome.py. */
+.hb-blocks, .hb-tag, .hb-state, .hb-live { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }
 .hb-blocks {
   --hb-ink: var(--foreground, #1f2328);
   --hb-ink-2: var(--ui-text-secondary, color-mix(in srgb, var(--hb-ink) 80%, transparent));
