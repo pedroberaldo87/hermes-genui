@@ -1,16 +1,20 @@
-# Real-browser regression: inside a Hermes Desktop reply, a board's tables and paragraphs keep the sizes the blocks set.
+# Real-browser regression: a board's type follows the chat's text size in Hermes Desktop, as one piece.
 #
-# Two of Desktop's own rules reach into anything drawn inside a reply (copied below from
+# Desktop sets the reply's text size in `--conversation-text-font-size` (14px at 100%, times the reader's text-size
+# setting), and two of its own rules reach into anything drawn inside a reply (copied below from
 # apps/desktop/src/styles.css and components/assistant-ui/thread/redesign.css):
 #   [data-slot='aui_assistant-message-content'] .aui-md :where(p, li, blockquote, table, pre) { font-size: inherit }
 #   :root[data-shell='portal'] :is(...) .aui-md table { font-size: var(--conversation-tool-font-size) }
-# The second moved a table's cells to the chat's smaller "tool" size (12px at 100% instead of 13.5px), and the first
-# flattened the sizes blocks set on their own <p> and <li> to the board's 14px (a 10px card tag drew at 14px).
+# Before this check, a board drew every size in fixed px, so at 150% the chat grew and the board did not, except
+# its table cells, which the second rule moved to the chat's smaller "tool" size (12px at 100%, 18px at 150%): a
+# table bigger than the heading above it, in a 20px line. The first rule also flattened sizes the blocks set on
+# their own <p> and <li> (a 10px tag drew at 14px).
 #
 # This probe feeds headless Chrome the plugin's OWN stylesheets, in the order web/src/styles/index.ts joins them,
-# and one board drawn twice:
-# - bare: no host at all (hermes dashboard, a page): the sizes the blocks have always shipped;
-# - desktop: inside a reply at 100%, with both Desktop rules: every size must equal bare.
+# and one board drawn three times:
+# - bare: no host at all (hermes dashboard, a page): the board must draw exactly the px it always shipped;
+# - desktop: inside a reply at 100%, with both Desktop rules: every size must equal bare;
+# - desktop at 150%: every size must be 1.5x bare, the table and the paragraphs included.
 # Skips only when no Chrome/Chromium binary exists on this machine.
 from __future__ import annotations
 
@@ -86,11 +90,12 @@ def fixture_html() -> str:
 <style>{stylesheet()}</style><style>{DESKTOP_RULES}</style></head><body style="width:1100px">
 <div id="bare">{BOARD}</div>
 {reply("desktop", "14px", "12px")}
+{reply("scaled", "21px", "18px")}
 <pre id="out"></pre>
 <script>
 const probes = {probes};
 const out = {{}};
-for (const host of ["bare", "desktop"]) {{
+for (const host of ["bare", "desktop", "scaled"]) {{
   out[host] = {{}};
   for (const [name, sel] of Object.entries(probes)) {{
     const el = document.querySelector("#" + host + " " + sel);
@@ -138,3 +143,11 @@ def test_a_board_outside_desktop_draws_the_sizes_it_always_shipped(m):
 def test_inside_a_reply_at_100_percent_every_piece_keeps_its_size(m, name):
     assert m["desktop"][name] == pytest.approx(m["bare"][name], abs=0.05), name
 
+
+@pytest.mark.parametrize("name", list(PROBES))
+def test_at_150_percent_every_piece_grows_with_the_chat(m, name):
+    size, line = m["scaled"][name]
+    base_size, base_line = m["bare"][name]
+    assert size == pytest.approx(base_size * 1.5, abs=0.05), name
+    if base_line:
+        assert line == pytest.approx(base_line * 1.5, abs=0.1), f"{name}: the line must grow with its text"
