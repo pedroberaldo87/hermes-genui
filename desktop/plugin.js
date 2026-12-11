@@ -15908,11 +15908,12 @@ var chart_default = `/* Charts are drawn at their real width and fill their plac
 }
 .hb-hbar-label { min-width: 64px; line-height: calc(17 * var(--hb-px, 1px)); color: var(--hb-ink-2); }
 .hb-hbar-tracks, .hb-hbar-values { display: flex; flex-direction: column; gap: 4px; }
-.hb-hbar-track { position: relative; height: 14px; }
+/* A bar is as tall as the line of its value, so the two stay level when the type grows with the chat. */
+.hb-hbar-track { position: relative; height: calc(14 * var(--hb-px, 1px)); }
 .hb-hbar-zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--hb-line-strong); }
 .hb-hbar-bar { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .hb-hbar-value { line-height: calc(14 * var(--hb-px, 1px)); text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hb-hbar-many .hb-hbar-track { height: 12px; }
+.hb-hbar-many .hb-hbar-track { height: calc(12 * var(--hb-px, 1px)); }
 .hb-hbar-many .hb-hbar-value { font-size: calc(12 * var(--hb-px, 1px)); line-height: calc(12 * var(--hb-px, 1px)); }
 .hb-hbar-up { color: var(--hb-good); }
 .hb-hbar-down { color: var(--hb-warn); }
@@ -16006,8 +16007,7 @@ var chart_default = `/* Charts are drawn at their real width and fill their plac
 .hb-treemap-label { font-size: calc(12.5 * var(--hb-px, 1px)); font-weight: 650; fill: var(--hb-ink); pointer-events: none; }
 .hb-treemap-value { font-size: calc(12 * var(--hb-px, 1px)); fill: var(--hb-ink-2); font-variant-numeric: tabular-nums; pointer-events: none; }
 .hb-treemap-tile { cursor: pointer; }
-.hb-pareto-bar, .hb-box-box { transition: opacity 0.15s var(--hb-ease-out); }
-`;
+.hb-pareto-bar, .hb-box-box { transition: opacity 0.15s var(--hb-ease-out); }`;
 
 // src/blocks/images/images.css
 var images_default = `/* Photos */

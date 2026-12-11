@@ -80,6 +80,24 @@ BOARD = """
   <p class="hb-result-body">Result body</p>
   <p class="hb-steps-text">Step text</p>
   <ul class="hb-card-tags"><li class="hb-card-tag">tag</li></ul>
+  <figure class="hb-card hb-chart"><div class="hb-hbar-box"><div class="hb-hbar-grid hb-hbar-many">
+    <div class="hb-hbar-label">North</div>
+    <div class="hb-hbar-tracks">
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:80%"></div></div>
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:50%"></div></div>
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:30%"></div></div>
+    </div>
+    <div class="hb-hbar-values"><span class="hb-hbar-value">80</span><span class="hb-hbar-value">50</span>
+      <span class="hb-hbar-value">30</span></div>
+    <div class="hb-hbar-label">South</div>
+    <div class="hb-hbar-tracks">
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:20%"></div></div>
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:60%"></div></div>
+      <div class="hb-hbar-track"><div class="hb-hbar-bar" style="left:0;width:90%"></div></div>
+    </div>
+    <div class="hb-hbar-values"><span class="hb-hbar-value">20</span><span class="hb-hbar-value">60</span>
+      <span class="hb-hbar-value">90</span></div>
+  </div></div></figure>
 </div>
 """
 
@@ -114,6 +132,12 @@ for (const host of {json.dumps(["bare", *HOSTS])}) {{
     const cs = el && getComputedStyle(el);
     out[host][name] = el ? [parseFloat(cs.fontSize), parseFloat(cs.lineHeight) || null] : null;
   }}
+  // Multi-series bars: how far each value sits from the middle of its own bar, in px.
+  const mid = (el) => {{ const r = el.getBoundingClientRect(); return r.top + r.height / 2; }};
+  const bars = [...document.querySelectorAll("#" + host + " .hb-hbar-many .hb-hbar-bar")];
+  const values = [...document.querySelectorAll("#" + host + " .hb-hbar-many .hb-hbar-value")];
+  out[host]["hbar drift"] = bars.length === 6 && values.length === 6
+    ? bars.map((bar, i) => Math.abs(mid(values[i]) - mid(bar))) : null;
 }}
 document.getElementById("out").textContent = JSON.stringify(out);
 </script></body></html>"""
@@ -171,3 +195,11 @@ def test_below_100_percent_a_board_never_draws_smaller_than_it_always_did(m, hos
     # --hb-px has a floor of 1px: smaller chat text (compact density, a text size under 100%) leaves the board at
     # the px it always shipped, while bigger text still grows it.
     assert m[host][name] == pytest.approx(m["bare"][name], abs=0.05), f"{host}/{name}"
+
+
+@pytest.mark.parametrize("host", ["bare", "desktop", "scaled"])
+def test_each_value_of_a_multi_series_bar_chart_sits_on_its_own_bar(m, host):
+    # Several series draw a thin bar each, with its value in a column beside it. The value line grows with the
+    # chat, so the bar has to grow too, or at 150% each value drifts further down from its bar.
+    drift = m[host]["hbar drift"]
+    assert max(drift) <= 1, f"{host}: value centres sit {drift} px from their bars"
