@@ -15060,7 +15060,7 @@ var tokens_default = `/* Hermes GenUI: every class starts with hb- so nothing le
    calc(N * var(--hb-px, 1px)), so a board at 150% is the board at 100% made 1.5x, its tables and paragraphs too.
    Where the variable is missing (hermes dashboard, a page, anything drawn outside a board) N px is exactly what
    always shipped. The unit never drops below 1px: smaller chat text (compact density, a text size under 100%)
-   leaves a board at the size it always drew, bigger text still grows it. The host draws two pieces beside a board
+   leaves a board at the size it always drew, bigger text still grows it. The host draws three pieces beside a board
    rather than inside it, the drawing note, the living row and the send note, so they carry the unit too. Measured
    in real Chrome by tests/test_text_scale_chrome.py. */
 .hb-blocks, .hb-tag, .hb-state, .hb-live, .hb-send-note { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }
@@ -15231,7 +15231,8 @@ var tokens_default = `/* Hermes GenUI: every class starts with hb- so nothing le
 .hb-provenance-badge[data-live="live"] {
   color: var(--hb-good);
   border-color: color-mix(in srgb, var(--hb-good) 45%, transparent);
-}`;
+}
+`;
 
 // src/styles/shared.css
 var shared_default = "/* Pieces several blocks share: cards, chips, pill buttons and the motion they use. */\n/* A block that threw while drawing: a quiet one-line note in its place (core/Blocks.tsx). */\n/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre\n   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */\n.hb-block-failed, :is(.hb-blocks, .hb-tag) p.hb-block-failed {\n  margin: 0;\n  font-size: calc(12 * var(--hb-px, 1px));\n  line-height: calc(18 * var(--hb-px, 1px));\n  color: var(--hb-muted);\n}\n/* Cards */\n.hb-card {\n  background: var(--hb-card);\n  border: 1px solid var(--hb-line);\n  border-radius: 16px;\n  padding: 14px 16px;\n}\n.hb-card-title {\n  font-size: calc(16 * var(--hb-px, 1px));\n  line-height: calc(22 * var(--hb-px, 1px));\n  font-weight: 700;\n  letter-spacing: -0.01em;\n}\n/* Chips */\n.hb-chip {\n  display: inline-flex;\n  align-items: center;\n  align-self: flex-start;\n  gap: 4px;\n  padding: 2px 9px;\n  border-radius: 999px;\n  font-size: calc(12 * var(--hb-px, 1px));\n  font-weight: 600;\n  line-height: calc(18 * var(--hb-px, 1px));\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n.hb-chip-soft { background: var(--hb-accent-soft); color: var(--hb-accent-ink); }\n.hb-chip-good { background: color-mix(in srgb, var(--hb-good) 14%, transparent); color: var(--hb-good); }\n.hb-chip-warn { background: color-mix(in srgb, var(--hb-warn) 13%, transparent); color: var(--hb-warn); }\n.hb-chip-plain { background: var(--hb-well); color: var(--hb-ink-2); }\n/* Pill buttons that act (actions, button, a form's Send): soft for buttons in a reply, solid for a form's Send. */\n.hb-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 36px;\n  max-width: 100%;\n  padding: 7px 14px;\n  border: 0;\n  border-radius: 999px;\n  background: var(--hb-accent-soft);\n  color: var(--hb-accent-ink);\n  font: inherit;\n  font-size: calc(13.5 * var(--hb-px, 1px));\n  font-weight: 600;\n  line-height: calc(18 * var(--hb-px, 1px));\n  text-align: left;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background 0.15s ease, transform 0.1s var(--hb-ease-out);\n}\n.hb-pill svg { flex: none; }\n.hb-pill:hover { background: color-mix(in srgb, var(--hb-accent) 22%, transparent); }\n.hb-pill:active { transform: scale(0.97); }\n.hb-pill:focus-visible { outline: 2px solid var(--hb-accent); outline-offset: 2px; }\n.hb-pill-solid { background: var(--hb-accent); color: var(--hb-on-accent); }\n.hb-pill-solid:hover { background: color-mix(in srgb, var(--hb-accent) 86%, #000); }\n.hb-pill:disabled { opacity: 0.45; cursor: default; transform: none; }\n.hb-pill-solid:disabled:hover { background: var(--hb-accent); }\n/* Motion: a panel appearing (section, tabs, photo overlay) and a bar growing (bar, progress). */\n.hb-appear { animation: hb-appear 0.22s var(--hb-ease-out); }\n@keyframes hb-appear { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }\n@keyframes hb-grow { from { transform: scaleX(0); } }\n@media (prefers-reduced-motion: reduce) {\n  .hb-pill { transition: none; }\n  .hb-appear { animation: none; }\n}\n";
@@ -16008,7 +16009,8 @@ var chart_default = `/* Charts are drawn at their real width and fill their plac
 .hb-treemap-label { font-size: calc(12.5 * var(--hb-px, 1px)); font-weight: 650; fill: var(--hb-ink); pointer-events: none; }
 .hb-treemap-value { font-size: calc(12 * var(--hb-px, 1px)); fill: var(--hb-ink-2); font-variant-numeric: tabular-nums; pointer-events: none; }
 .hb-treemap-tile { cursor: pointer; }
-.hb-pareto-bar, .hb-box-box { transition: opacity 0.15s var(--hb-ease-out); }`;
+.hb-pareto-bar, .hb-box-box { transition: opacity 0.15s var(--hb-ease-out); }
+`;
 
 // src/blocks/images/images.css
 var images_default = `/* Photos */

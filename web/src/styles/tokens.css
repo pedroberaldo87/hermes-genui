@@ -8,7 +8,7 @@
    calc(N * var(--hb-px, 1px)), so a board at 150% is the board at 100% made 1.5x, its tables and paragraphs too.
    Where the variable is missing (hermes dashboard, a page, anything drawn outside a board) N px is exactly what
    always shipped. The unit never drops below 1px: smaller chat text (compact density, a text size under 100%)
-   leaves a board at the size it always drew, bigger text still grows it. The host draws two pieces beside a board
+   leaves a board at the size it always drew, bigger text still grows it. The host draws three pieces beside a board
    rather than inside it, the drawing note, the living row and the send note, so they carry the unit too. Measured
    in real Chrome by tests/test_text_scale_chrome.py. */
 .hb-blocks, .hb-tag, .hb-state, .hb-live, .hb-send-note { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }

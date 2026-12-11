@@ -250,7 +250,6 @@ def test_each_value_of_a_multi_series_bar_chart_sits_on_its_own_bar(m, host):
     assert max(drift) <= 1, f"{host}: value centres sit {drift} px from their bars"
 
 
-
 # What each reply does to a size: 150% grows it 1.5x, 100% and anything below keep the size outside Desktop.
 SCALE = {"desktop": 1, "scaled": 1.5, "compact": 1, "smaller": 1}
 
@@ -267,14 +266,12 @@ def test_the_pieces_around_a_board_follow_the_chat_like_the_board(m, host, name)
         assert line == pytest.approx(base_line * SCALE[host], abs=0.1), f"{host}/{name}: line height"
 
 
-
 @pytest.mark.parametrize("host", ["bare", "desktop", "compact"])
 def test_the_send_note_keeps_its_own_size_and_spacing_inside_a_reply(m, host):
     # The note sits in the reply beside the board, outside .hb-blocks and .hb-tag. Drawn as a paragraph, Desktop
     # rules for a reply paragraph took it over: the reply font size (14px, not 12.5px) and the paragraph gap.
     assert m[host]["send note"][0] == pytest.approx(12.5, abs=0.05), host
     assert m[host]["send note margin"] == 6, host
-
 
 
 @pytest.mark.parametrize("host", ["bare", "desktop"])
