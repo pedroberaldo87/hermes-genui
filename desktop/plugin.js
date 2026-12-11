@@ -13774,7 +13774,7 @@ function SpokenActions({ value, children }) {
   const spoken = useMemo14(() => ({ ...value, send }), [value, send]);
   return /* @__PURE__ */ jsxs75(BlockActions.Provider, { value: spoken, children: [
     children,
-    said && /* @__PURE__ */ jsx84("p", { className: "hb-send-note", role: "status", children: said })
+    said && /* @__PURE__ */ jsx84("div", { className: "hb-send-note", role: "status", children: said })
   ] });
 }
 
@@ -15061,9 +15061,9 @@ var tokens_default = `/* Hermes GenUI: every class starts with hb- so nothing le
    Where the variable is missing (hermes dashboard, a page, anything drawn outside a board) N px is exactly what
    always shipped. The unit never drops below 1px: smaller chat text (compact density, a text size under 100%)
    leaves a board at the size it always drew, bigger text still grows it. The host draws two pieces beside a board
-   rather than inside it, the drawing note and the living row, so they carry the unit too. Measured in real Chrome
-   by tests/test_text_scale_chrome.py. */
-.hb-blocks, .hb-tag, .hb-state, .hb-live { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }
+   rather than inside it, the drawing note, the living row and the send note, so they carry the unit too. Measured
+   in real Chrome by tests/test_text_scale_chrome.py. */
+.hb-blocks, .hb-tag, .hb-state, .hb-live, .hb-send-note { --hb-px: max(1px, calc(var(--conversation-text-font-size, 14px) / 14)); }
 .hb-blocks {
   --hb-ink: var(--foreground, #1f2328);
   --hb-ink-2: var(--ui-text-secondary, color-mix(in srgb, var(--hb-ink) 80%, transparent));
@@ -15518,10 +15518,10 @@ var blockTag_default = `/* The block tag's own states */
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Where a tap went when it did not reach the chat (host/spoken.tsx): one quiet line under the board. */
-/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
-   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
-.hb-send-note, :is(.hb-blocks, .hb-tag) p.hb-send-note { margin: 6px 2px 0; font-size: calc(12.5 * var(--hb-px, 1px)); color: var(--hb-ink-2); }
+/* Where a tap went when it did not reach the chat (host/spoken.tsx): one quiet line under the board. It sits in the
+   reply beside the board, outside .hb-blocks and .hb-tag, and is a div, not a paragraph, so the host rules for
+   reply paragraphs (their font size and gap) never reach it. */
+.hb-send-note { margin: 6px 2px 0; font-size: calc(12.5 * var(--hb-px, 1px)); color: var(--hb-ink-2); }
 `;
 
 // src/blocks/atoms/atoms.css

@@ -1,9 +1,10 @@
 # Real-browser regression: a board's type follows the chat's text size in Hermes Desktop, as one piece.
 #
 # Desktop sets the reply's text size in `--conversation-text-font-size` (14px at 100%, times the reader's text-size
-# setting), and two of its own rules reach into anything drawn inside a reply (copied below from
-# apps/desktop/src/styles.css and components/assistant-ui/thread/redesign.css):
+# setting), draws the reply at that size, and its own rules reach into anything drawn inside a reply (copied below
+# from apps/desktop/src/styles.css and components/assistant-ui/thread/redesign.css):
 #   [data-slot='aui_assistant-message-content'] .aui-md :where(p, li, blockquote, table, pre) { font-size: inherit }
+#   [data-slot='aui_assistant-message-content'] .aui-md :where(p, ...) { margin-block: var(--paragraph-gap) 0 }
 #   :root[data-shell='portal'] :is(...) .aui-md table { font-size: var(--conversation-tool-font-size) }
 # Before this check, a board drew every size in fixed px, so at 150% the chat grew and the board did not, except
 # its table cells, which the second rule moved to the chat's smaller "tool" size (12px at 100%, 18px at 150%): a
@@ -34,7 +35,12 @@ from test_table_pick_width import find_chrome
 SRC = Path(__file__).resolve().parents[1] / "web" / "src"
 
 DESKTOP_RULES = """
+[data-slot='aui_assistant-message-content'] { font-size: var(--conversation-text-font-size); line-height: 1.5; }
+[data-slot='aui_assistant-message-content'] .aui-md,
 [data-slot='aui_assistant-message-content'] .aui-md :where(p, li, blockquote, table, pre) { font-size: inherit; }
+[data-slot='aui_assistant-message-content'] .aui-md :where(p, [data-tool-media-paragraph]) {
+  margin-block: var(--paragraph-gap) 0;
+}
 :root[data-shell='portal'] :is([data-slot='aui_assistant-message-content'], [data-room-transcript]) .aui-md table {
   font-size: var(--conversation-tool-font-size);
 }
@@ -56,8 +62,12 @@ PROBES = {
 
 # The pieces the host draws AROUND a board, outside .hb-blocks: the drawing note (BlockTag Note) in place of a
 # board still loading, and after a drawn board (a .hb-tag) the living row with its linked boards. They sit in the
-# reply as siblings of the .hb-tag, the way host/BlockTag.tsx and core/LivingBoards.tsx draw them.
-AROUND = """
+# reply as siblings of the .hb-tag, the way host/BlockTag.tsx and core/LivingBoards.tsx draw them. Last, the note a
+# tap that did not reach the chat leaves (host/spoken.tsx), drawn with the element spoken.tsx really uses.
+SPOKEN = (SRC / "host" / "spoken.tsx").read_text(encoding="utf-8")
+SEND_NOTE_TAG = re.search(r'<(\w+) className="hb-send-note"', SPOKEN)[1]
+
+AROUND = f"""
 <div class="hb-state hb-pulse">drawing</div>
 <div class="hb-tag"><div class="hb-board-host"><div class="hb-blocks"><div class="hb-text">Board</div></div></div></div>
 <div class="hb-live" data-board="abcd1234">
@@ -68,6 +78,7 @@ AROUND = """
       <div class="hb-linked-head"><span>linked board</span><code>#1234abcd</code></div>
     </div></div></div>
 </div>
+<{SEND_NOTE_TAG} class="hb-send-note" role="status">In the composer, press Send.</{SEND_NOTE_TAG}>
 """
 
 AROUND_PROBES = {
@@ -75,6 +86,7 @@ AROUND_PROBES = {
     "living row": ".hb-live-version",
     "living address": ".hb-live-addr",
     "linked board head": ".hb-linked-head",
+    "send note": ".hb-send-note",
 }
 
 # Replies the board is drawn in: host id -> (--conversation-text-font-size, --conversation-tool-font-size).
@@ -135,7 +147,8 @@ def stylesheet() -> str:
 def fixture_html() -> str:
     def reply(host_id: str, text: str, tool: str) -> str:
         return (f'<div id="{host_id}" data-slot="aui_assistant-message-content" '
-                f'style="--conversation-text-font-size:{text};--conversation-tool-font-size:{tool}">'
+                f'style="--conversation-text-font-size:{text};--conversation-tool-font-size:{tool};'
+                f'--paragraph-gap:.75rem">'
                 f'<div class="aui-md prose">{BOARD}{AROUND}</div></div>')
 
     probes = json.dumps({**PROBES, **AROUND_PROBES})
@@ -155,6 +168,8 @@ for (const host of {json.dumps(["bare", *HOSTS])}) {{
     const cs = el && getComputedStyle(el);
     out[host][name] = el ? [parseFloat(cs.fontSize), parseFloat(cs.lineHeight) || null] : null;
   }}
+  const note = document.querySelector("#" + host + " .hb-send-note");
+  out[host]["send note margin"] = note ? parseFloat(getComputedStyle(note).marginTop) : null;
   // Multi-series bars: how far each value sits from the middle of its own bar, in px.
   const mid = (el) => {{ const r = el.getBoundingClientRect(); return r.top + r.height / 2; }};
   const bars = [...document.querySelectorAll("#" + host + " .hb-hbar-many .hb-hbar-bar")];
@@ -243,3 +258,12 @@ def test_the_pieces_around_a_board_follow_the_chat_like_the_board(m, host, name)
     assert size == pytest.approx(base_size * SCALE[host], abs=0.05), f"{host}/{name}"
     if base_line:
         assert line == pytest.approx(base_line * SCALE[host], abs=0.1), f"{host}/{name}: line height"
+
+
+
+@pytest.mark.parametrize("host", ["bare", "desktop", "compact"])
+def test_the_send_note_keeps_its_own_size_and_spacing_inside_a_reply(m, host):
+    # The note sits in the reply beside the board, outside .hb-blocks and .hb-tag. Drawn as a paragraph, Desktop
+    # rules for a reply paragraph took it over: the reply font size (14px, not 12.5px) and the paragraph gap.
+    assert m[host]["send note"][0] == pytest.approx(12.5, abs=0.05), host
+    assert m[host]["send note margin"] == 6, host

@@ -279,7 +279,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Where a tap went when it did not reach the chat (host/spoken.tsx): one quiet line under the board. */
-/* :is(.hb-blocks, .hb-tag) p.x outranks the Desktop rule font-size: inherit on every p, li, blockquote and pre
-   in a reply (0,2,0), so a block keeps its own paragraph size there; .x alone still draws it anywhere else. */
-.hb-send-note, :is(.hb-blocks, .hb-tag) p.hb-send-note { margin: 6px 2px 0; font-size: calc(12.5 * var(--hb-px, 1px)); color: var(--hb-ink-2); }
+/* Where a tap went when it did not reach the chat (host/spoken.tsx): one quiet line under the board. It sits in the
+   reply beside the board, outside .hb-blocks and .hb-tag, and is a div, not a paragraph, so the host rules for
+   reply paragraphs (their font size and gap) never reach it. */
+.hb-send-note { margin: 6px 2px 0; font-size: calc(12.5 * var(--hb-px, 1px)); color: var(--hb-ink-2); }
