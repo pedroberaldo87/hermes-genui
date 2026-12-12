@@ -3,6 +3,9 @@
    when wider than the chat, down past 520px with the header kept in view. */
 .hb-table-card { width: fit-content; max-width: 100%; padding: 4px 0 0; overflow: hidden; }
 .hb-table-caption { padding: 10px 16px 2px; }
+/* A structured table puts its caption in a real caption element, which would take its size from the table and so
+   from the Desktop rule that sets every table in a reply to the smaller tool size. It carries the grid size itself. */
+.hb-table-structured .hb-table-caption { font-size: calc(13 * var(--hb-px, 1px)); }
 .hb-table-scroll { max-height: 520px; overflow: auto; }
 .hb-table {
   border-collapse: separate;

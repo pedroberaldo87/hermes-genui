@@ -53,6 +53,7 @@ PROBES = {
     "table caption": ".hb-table-caption",
     "table header": ".hb-table th button",
     "table cell": ".hb-table td.hb-wrap",
+    "structured caption": ".hb-table-grid > caption.hb-table-caption",
     "structured cell": ".hb-table-grid td",
     "plain cell in a row's details": ".hb-info-peek-row .hb-table td",
     "briefing line (p)": "p.hb-brief-line",
@@ -110,7 +111,8 @@ BOARD = """
       </tr></thead><tbody><tr><td class="hb-first">Today</td><td class="hb-wrap">A cell that may wrap.</td></tr>
     </tbody></table></div>
   </div>
-  <div class="hb-card hb-table-card hb-table hb-table-structured"><table class="hb-table-grid"><tbody>
+  <div class="hb-card hb-table-card hb-table hb-table-structured"><table class="hb-table-grid">
+    <caption class="hb-table-caption">Structured caption</caption><tbody>
     <tr><td>Typed cell</td></tr>
     <tr class="hb-info-peek-row"><td colspan="1"><section class="hb-info-peek">
       <div class="hb-info-body hb-info-compact">
@@ -217,6 +219,7 @@ def test_a_board_outside_desktop_draws_the_sizes_it_always_shipped(m):
     assert m["bare"]["heading"][0] == 16
     assert m["bare"]["text"][0] == 14
     assert m["bare"]["table cell"][0] == 13.5
+    assert m["bare"]["structured caption"][0] == 13
     assert m["bare"]["card tag (li)"][0] == 10
 
 
